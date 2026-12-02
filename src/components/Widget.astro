@@ -1,0 +1,10 @@
+---
+// The title sits on the box border like a <legend>. Uses tag="h1" for a page's main title, tag="p" when the content has its own h1.
+const { title, tag = 'h2', class: cls = '' } = Astro.props;
+const id = 'h-' + title.replace(/\W+/g, '-').toLowerCase();
+const Tag = tag;
+---
+<section class:list={['box', cls]} aria-labelledby={id}>
+  <Tag class="legend" id={id}>{title}</Tag>
+  <div class="body"><slot /></div>
+</section>

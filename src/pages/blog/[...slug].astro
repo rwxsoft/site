@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import Widget from '../../components/Widget.astro';
+import { getCollection, render } from 'astro:content';
+import { fmt } from '../../lib/fmt';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth <= 3);
+---
+<Base title={`${entry.data.title} // soft`} description={entry.data.description}>
+  <Widget title="post" tag="p">
+    <article>
+      <h1>{entry.data.title}</h1>
+      <p class="meta tags">
+        <span>Posted on {fmt(entry.data.date)}</span>
+        {entry.data.tags.map((t) => <a href={`${base}/tags/${t}/`}>#{t}</a>)}
+      </p>
+      {toc.length > 1 && (
+        <nav aria-label="Contents">
+          {toc.map((h) => <a href={`#${h.slug}`} style={`padding-left:${(h.depth - 2) * 14}px`}>{h.text}</a>)}
+        </nav>
+      )}
+      <Content />
+    </article>
+  </Widget>
+</Base>

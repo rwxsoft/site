@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Widget from '../components/Widget.astro';
+import { getCollection } from 'astro:content';
+import { fmt } from '../lib/fmt';
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 5);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order).slice(0, 5);
+---
+<Base>
+  <Widget title="introduction" tag="p">
+    <h1>welcome to {site.title}’s corner!</h1>
+    <p>
+        hi! this is my little website and notebook. i'm slowly learning about embedded systems and reverse engineering, and i'll be using my site
+        to document my journey!
+    </p>
+    <p>some quick facts:</p>
+    <ul class="facts">
+      <li>i graduated w/ a bachelors in computer science in 2026.</li>
+      <li>i love the rain and cats!</li>
+    </ul>
+  </Widget>
+
+  <Widget title="posts">
+    <ul class="entries">
+      {posts.length === 0 && <li>nothing yet. posts coming soon!</li>}
+      {posts.map((p) => (
+        <li><a href={`${base}/blog/${p.id}/`}><strong>{p.data.title}</strong></a> — posted on {fmt(p.data.date)}</li>
+      ))}
+    </ul>
+    <p><a href={`${base}/blog/`}>all posts</a> · <a href={`${base}/rss.xml`}>rss</a></p>
+  </Widget>
+
+  <Widget title="projects">
+    {projects.map((p) => (
+      <div class="item">
+        <h3>☾ {p.data.links[0] ? <a href={p.data.links[0].url}>{p.data.title}</a> : p.data.title}</h3>
+        <p>{p.data.summary}</p>
+      </div>
+    ))}
+    <p><a href={`${base}/projects/`}>all projects</a></p>
+  </Widget>
+
+  <Widget title="buttons">
+    <div class="btns">
+      <a href={`${base}/`} title="my button!"><img class="btn88" src={`${base}/buttons/rwxsoft.png`} alt={`${site.title}’s corner`} width="88" height="31" /></a>
+      {site.buttons.map((b) => (
+        <a href={/^(https?:|#)/.test(b.href) ? b.href : base + b.href} title={b.label}>
+          {b.img ? <img class="btn88" src={base + b.img} alt={b.label} width="88" height="31" /> : <span class="btn88">{b.label}</span>}
+        </a>
+      ))}
+    </div>
+  </Widget>
+</Base>

@@ -1,0 +1,560 @@
+:root {
+  color-scheme: dark;
+
+  /* Palette */
+  --bg: #000;
+  --fg: #f4efff;
+  --line: #aca9b2;
+  --accent:#b38cc4;
+  --on-accent: #f4efff;
+  --mark: #a78bfa;
+  --glow: 124, 58, 237; /* rgb triplet, used with rgba() */
+  --pre-bg: #08050f;
+
+  /* Typography */
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas,
+    monospace;
+
+  /* Metrics */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --page-max: 840px;
+  --side-width: 184px;
+  --gap: 18px;
+  --stack-gap: 28px;
+  --box-glow: 0 0 10px rgba(var(--glow), 0.35),
+    inset 0 0 10px rgba(var(--glow), 0.12);
+
+  /* Safe-area insets */
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Shared effects */
+  --crt-glow: -1px 0 rgba(255, 50, 90, 0.3), 1px 0 rgba(50, 200, 255, 0.3),
+    0 0 6px rgba(var(--glow), 0.65);
+  --scanline-mask: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 2px,
+    rgba(0, 0, 0, 0.6) 2px,
+    rgba(0, 0, 0, 0.6) 3px
+  );
+  --scanline-overlay: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.5) 2px 3px
+  );
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  scroll-padding-top: var(--inset-top);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: calc(30px + var(--inset-top)) 14px
+    calc(30px + var(--inset-bottom));
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.75 var(--mono);
+}
+
+a {
+  color: var(--fg);
+}
+
+a:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+  text-shadow: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 4px 8px;
+  background: var(--fg);
+  color: var(--bg);
+  text-shadow: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* ==========================================================================
+   Background canvas
+   ========================================================================== */
+
+#rain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+:root[data-rain="off"] #rain {
+  display: none;
+}
+
+/* Layout */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-width);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  min-width: 0;
+}
+
+
+/* Boxes */
+.box,
+.topnav {
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--box-glow);
+}
+
+.box {
+  position: relative;
+  margin-top: 10px;
+  padding: 22px 16px 14px;
+}
+
+.legend {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  transform: translateY(-50%);
+  background: var(--bg);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.legend::before {
+  content: ">> ";
+  color: var(--mark);
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+.body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Content */
+h1 {
+  margin: 0 0 0.5em;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 0.8em 0 0.1em;
+  font-size: 1rem;
+}
+
+.item:first-child h3 {
+  margin-top: 0;
+}
+
+.item p {
+  margin: 0 0 0.6em;
+}
+
+.facts,
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  position: relative;
+  padding-left: 1.4em;
+}
+
+.facts li::before {
+  content: "★ ";
+  position: absolute;
+  left: 0;
+}
+
+.entries li {
+  padding: 3px 0;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+code {
+  font-size: 0.9em;
+}
+
+/* Navigation */
+.nav a {
+  display: block;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.nav a::before {
+  content: "★ ";
+}
+
+.nav a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  text-shadow: none;
+}
+
+.nav hr {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px dotted var(--line);
+}
+
+.online {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+}
+
+.cur {
+  animation: blink 1s steps(2) infinite;
+}
+
+.counter {
+  display: block;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+.topnav {
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 22px;
+  padding: 8px 12px;
+}
+
+/* Buttons, embeds & options */
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.btns a:hover {
+  background: none;
+}
+
+.btn88 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 31px;
+  text-align: center;
+  text-shadow: none;
+  image-rendering: pixelated;
+}
+
+.ring {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+.embed button,
+.opts button {
+  padding: 6px 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.embed button {
+  width: 100%;
+  padding: 10px;
+}
+
+.opts button {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  text-align: left;
+}
+
+.opts button:last-child {
+  margin-bottom: 0;
+}
+
+.embed button:hover,
+.embed button:focus-visible,
+.opts button:hover,
+.opts button:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+  text-shadow: none;
+}
+
+.embed small {
+  display: block;
+}
+
+.embed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   Long-form content
+   ========================================================================== */
+
+article h1 {
+  font-size: 1.6rem;
+}
+
+article h2 {
+  margin: 1.5em 0 0.3em;
+  font-size: 1.15rem;
+}
+
+article nav {
+  margin: 1em 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+article nav a {
+  display: block;
+}
+
+article img {
+  max-width: 100%;
+}
+
+.meta {
+  margin: 0 0 0.8em;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9em;
+}
+
+.plist {
+  margin: 1em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plist li {
+  padding: 8px 0;
+  border-top: 1px dotted var(--line);
+}
+
+.plist li:first-child {
+  border-top: 0;
+}
+
+.plist small {
+  display: block;
+}
+
+.plist .proj h2 {
+  margin: 0 0 0.2em;
+  font-size: 1.1rem;
+}
+
+.proj p {
+  margin: 0.2em 0 0.5em;
+}
+
+.status {
+  margin-left: 0.8em;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0.4em 0;
+}
+
+.chips span {
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: 13px/1.55 var(--mono);
+  text-shadow: none;
+}
+
+pre:not(.astro-code) {
+  background: var(--pre-bg);
+  color: var(--fg);
+}
+
+/* Footer */
+
+footer {
+  margin-top: 28px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* CRT effect — scoped to box bodies only */
+.box .body {
+  text-shadow: var(--crt-glow);
+}
+
+:root[data-crt="off"] .box .body {
+  text-shadow: none;
+}
+
+:root[data-crt="on"]
+  .box
+  .body
+  :is(p, h1, h2, h3, .nav a, .plist li, .facts li, .entries li, .opts button) {
+  -webkit-mask-image: var(--scanline-mask);
+  mask-image: var(--scanline-mask);
+  -webkit-mask-size: 100% 3px;
+  mask-size: 100% 3px;
+  animation: var(--crt-flicker, none) 5s infinite;
+}
+
+/* Legend: glow via text-shadow + scanlines via multiply overlay.
+   Neither technique makes the legend background transparent, so the box
+   border stays hidden behind the opaque background. */
+:root[data-crt="on"] .legend {
+  text-shadow: var(--crt-glow);
+}
+
+:root[data-crt="on"] .legend::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--scanline-overlay);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-crt="on"] {
+    --crt-flicker: flicker;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  47% {
+    opacity: 0.97;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  53% {
+    opacity: 0.98;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cur {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .topnav {
+    display: flex;
+  }
+
+  .nav-box {
+    display: none;
+  }
+}

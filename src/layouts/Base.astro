@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import Widget from '../components/Widget.astro';
+import { site } from '../data/site';
+const { title = `${site.title}’s corner`, description = site.description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (h: string) => (/^(https?:|#|mailto:)/.test(h) ? h : base + h);
+const path = Astro.url.pathname.replace(/\/$/, '');
+const cur = (h: string) => {
+  const full = (base + h).replace(/\/$/, '');
+  return h === '/' ? path === base : path === full || path.startsWith(full + '/');
+};
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/x-icon" href={`${base}/favicon.ico`} />
+    <script is:inline>var d=document.documentElement;d.dataset.crt="on";d.dataset.rain="on";try{var l=localStorage;if(l.getItem("crt")==="off")d.dataset.crt="off";if(l.getItem("rain")==="off")d.dataset.rain="off"}catch(e){}</script>
+    <link rel="alternate" type="application/rss+xml" title={`${site.title}’s corner`} href={`${base}/rss.xml`} />
+  </head>
+  <body>
+    <canvas id="rain" aria-hidden="true"></canvas>
+
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="page">
+      <nav class="topnav" aria-label="Main">
+        {site.nav.map((n) => <a href={href(n.href)} aria-current={cur(n.href) ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <div class="layout">
+        <main id="main" class="main"><slot /></main>
+        <aside class="side">
+          <Widget title="navigation" class="nav-box">
+            <nav class="nav" aria-label="Site">
+              {site.nav.map((n) => <a href={href(n.href)} aria-current={cur(n.href) ? 'page' : undefined}>{n.label}</a>)}
+              <hr />
+              {site.elsewhere.map((n) => <a href={href(n.href)}>{n.label}</a>)}
+            </nav>
+          </Widget>
+          <Widget title="options" class="opts">
+            <button type="button" data-opt="crt" data-label="CRT">CRT: on</button>
+            <button type="button" data-opt="rain" data-label="rain">rain: on</button>
+          </Widget>
+        </aside>
+      </div>
+      <footer>© {year} {site.title}. all rights reserved.</footer>
+    </div>
+    <script>
+      import '../scripts/ui.js';
+      import '../scripts/rain.js';
+    </script>
+  </body>
+</html>

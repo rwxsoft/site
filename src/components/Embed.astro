@@ -1,0 +1,14 @@
+---
+// trusted = a widget served from this site: loads immediately with a strict sandbox.
+// Anything else is click-to-load (or auto-load if the visitor ticks the footer box).
+const { src = '', title = 'embed', height = 200, trusted = false } = Astro.props;
+const host = /^https?:/.test(src) ? new URL(src).host : 'this site';
+---
+{src ? (
+  <div class="embed" data-src={src} data-title={title} data-height={height} data-trusted={trusted ? 'true' : 'false'}>
+    <button type="button">▶ load {title}<small>{trusted ? 'local widget' : host}</small></button>
+    <noscript><a href={src}>{title}</a></noscript>
+  </div>
+) : (
+  <p class="dim">no embed yet: set the url in src/data/site.ts</p>
+)}
