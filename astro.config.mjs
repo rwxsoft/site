@@ -3,5 +3,5 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://rwxsoft.github.io/site',
   base: '/site',
-  markdown: { shikiConfig: { theme: 'dracula' } },
+  markdown: { shikiConfig: { theme: 'houston' } },
 });

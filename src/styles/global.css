@@ -101,6 +101,12 @@ button:focus-visible {
   transform: none;
 }
 
+:not(pre) > code {
+  color: var(--fg);
+  background-color: #17191e;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+}
 /* ==========================================================================
    Background canvas
    ========================================================================== */
